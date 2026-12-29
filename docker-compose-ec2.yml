@@ -1,3 +1,11 @@
+# Cap each container's log at 3 × 10 MB. Without it Docker keeps every line (in dev, milvus-service's
+# log reached 33 GB and filled Docker's disk: "No space left on device").
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 networks:
   linqra-network:
     external: true
@@ -7,6 +15,7 @@ networks:
 services:
   # API Gateway Service
   api-gateway-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/gateway/Dockerfile

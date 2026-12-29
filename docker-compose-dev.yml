@@ -1,3 +1,11 @@
+# Cap each container's log at 3 × 10 MB. Without it Docker keeps every line: milvus-service's
+# INFO log reached 33 GB and filled Docker's disk ("No space left on device").
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 networks:
   linqra-network:
     external: true
@@ -5,6 +13,7 @@ networks:
 services:
   # postgres
   postgres-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/postgres/Dockerfile
@@ -30,6 +39,7 @@ services:
 
   # postgres admin
   pgadmin-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/pgadmin/Dockerfile
@@ -46,6 +56,7 @@ services:
 
   # keycloak
   keycloak-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/keycloak/Dockerfile
@@ -102,6 +113,7 @@ services:
 
   # mongodb nodes
   mongodb1:
+    logging: *default-logging
     deploy:
       resources:
         limits:
@@ -127,6 +139,7 @@ services:
     command: mongod --bind_ip_all --replSet rs0 --port 27017 -keyFile /data/mongo-keyfile
 
   mongodb2:
+    logging: *default-logging
     deploy:
       resources:
         limits:
@@ -152,6 +165,7 @@ services:
     command: mongod  --bind_ip_all  --replSet rs0 --port 27018 -keyFile /data/mongo-keyfile
 
   mongodb3:
+    logging: *default-logging
     deploy:
       resources:
         limits:
@@ -178,6 +192,7 @@ services:
 
   # redis
   redis-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/redis/Dockerfile
@@ -194,6 +209,7 @@ services:
 
   # etcd for Milvus
   etcd-service:
+    logging: *default-logging
     image: quay.io/coreos/etcd:v3.5.5
     environment:
       - ETCD_AUTO_COMPACTION_MODE=revision
@@ -213,6 +229,7 @@ services:
 
   # MinIO for Milvus
   minio-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/minio/Dockerfile
@@ -238,6 +255,7 @@ services:
 
   # Milvus vector database
   milvus-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/milvus/Dockerfile
@@ -272,6 +290,7 @@ services:
 
   # Attu UI for Milvus
   attu-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/attu/Dockerfile
@@ -288,6 +307,7 @@ services:
 
   # Neo4j Graph Database
   neo4j-service:
+    logging: *default-logging
     build:
       context: .
       dockerfile: ./.kube/neo4j/Dockerfile
